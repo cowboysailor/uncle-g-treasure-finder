@@ -32,7 +32,7 @@ log = logging.getLogger("treasure-finder")
 # ---------------------------------------------------------------------------
 NEBIUS_API_KEY = os.environ.get("NEBIUS_API_KEY", "")
 NEBIUS_BASE_URL = os.environ.get("NEBIUS_BASE_URL", "https://api.studio.nebius.com/v1/")
-NEBIUS_MODEL = os.environ.get("NEBIUS_MODEL", "meta-llama/Meta-Llama-3.1-70B-Instruct")
+NEBIUS_MODEL = os.environ.get("NEBIUS_MODEL", "meta-llama/Llama-3.3-70B-Instruct")
 
 TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY", "")
 COMPOSIO_API_KEY = os.environ.get("COMPOSIO_API_KEY", "")
