@@ -1,0 +1,21 @@
+# One-click deploy config for Render (https://render.com)
+# After pushing this folder to GitHub: Render -> New -> Blueprint -> pick the repo.
+# Then add your three keys as environment variables in the Render dashboard.
+services:
+  - type: web
+    name: uncle-g-treasure-finder
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: NEBIUS_API_KEY
+        sync: false
+      - key: NEBIUS_BASE_URL
+        value: https://api.studio.nebius.com/v1/
+      - key: NEBIUS_MODEL
+        value: meta-llama/Meta-Llama-3.1-70B-Instruct
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: COMPOSIO_API_KEY
+        sync: false

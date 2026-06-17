@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Uncle G's Treasure Finder</title>
+<style>
+  :root{
+    --deep:#06243a;        /* deep ocean */
+    --deep2:#0a3350;       /* mid ocean */
+    --panel:#0d3a5c;       /* card */
+    --panel2:#0a2c47;      /* input */
+    --line:#1d557d;        /* hull line */
+    --rope:#d8b675;        /* rope/gold */
+    --rope2:#c79b54;
+    --brass:#f0c987;       /* brass highlight */
+    --text:#eaf4fb;        /* foam white */
+    --muted:#8fb4cc;       /* sea mist */
+    --teal:#2bb3b0;        /* shallow water */
+    --seafoam:#54d6c4;
+    --coral:#ff7a6b;       /* alert coral */
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--text);min-height:100vh;
+    background:
+      radial-gradient(1100px 520px at 50% -8%, #0d456e 0%, rgba(13,69,110,0) 60%),
+      linear-gradient(180deg, #0a2f4d 0%, #06243a 55%, #041824 100%);
+    background-attachment:fixed;}
+  /* subtle wave bands */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.06;
+    background:repeating-linear-gradient(180deg, #ffffff 0 1px, transparent 1px 26px);}
+  .wrap{max-width:900px;margin:0 auto;padding:34px 20px 90px;position:relative}
+  header{text-align:center;margin-bottom:22px}
+  .logo{font-size:50px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+  h1{margin:8px 0 4px;font-size:36px;letter-spacing:.5px;
+     font-family:"Georgia","Times New Roman",serif;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+  h1 .g{color:var(--rope)}
+  .tag{color:var(--muted);font-size:15px;margin:0;font-style:italic}
+  /* rope divider */
+  .rope{height:10px;margin:14px auto 0;max-width:520px;border-radius:6px;
+    background:
+      repeating-linear-gradient(45deg, var(--rope) 0 8px, var(--rope2) 8px 16px);
+    box-shadow:inset 0 1px 2px rgba(255,255,255,.3), 0 2px 5px rgba(0,0,0,.35);opacity:.85}
+
+  .card{background:linear-gradient(180deg, rgba(16,71,109,.95), rgba(9,47,75,.95));
+    border:1px solid var(--line);border-radius:18px;padding:22px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
+    position:relative}
+  /* porthole rivets on the card corners */
+  .card::before,.card::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, var(--brass), #8a6a2f);top:12px}
+  .card::before{left:12px} .card::after{right:12px}
+
+  label{display:block;font-size:12px;color:var(--brass);margin:0 0 6px;font-weight:700;
+    text-transform:uppercase;letter-spacing:1.2px}
+  input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);
+    padding:13px 13px;font-size:16px;outline:none}
+  input::placeholder{color:#6f96b0}
+  input:focus{border-color:var(--seafoam);box-shadow:0 0 0 3px rgba(84,214,196,.15)}
+
+  .itembox{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .itembox input{flex:1;min-width:170px;background:transparent;border:0;padding:6px}
+  .tagchip{background:linear-gradient(180deg,#13567f,#0e4a70);
+    border:1px solid #2b6f9e;color:#dff0fb;border-radius:999px;padding:6px 11px;font-size:14px;
+    display:flex;align-items:center;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .tagchip b{font-weight:600}
+  .tagchip .x{cursor:pointer;color:#a8cbe2;font-weight:700}
+  .tagchip .x:hover{color:#fff}
+  .hint{color:var(--muted);font-size:12px;margin:6px 2px 0}
+
+  .row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+  .row .col-loc{flex:2 1 300px}
+  .row .col-rad{flex:1 1 130px}
+  .locwrap{display:flex;gap:8px}
+  .locwrap input{flex:1}
+  .geo{white-space:nowrap;background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    border-radius:10px;padding:0 12px;font-size:14px;cursor:pointer}
+  .geo:hover{border-color:var(--seafoam);color:#fff}
+
+  button.go{margin-top:18px;width:100%;cursor:pointer;
+    background:linear-gradient(180deg,var(--rope),var(--rope2));
+    color:#3a2606;border:1px solid #9c7838;border-radius:12px;padding:16px;font-size:18px;font-weight:800;
+    letter-spacing:.4px;text-shadow:0 1px 0 rgba(255,255,255,.25);
+    box-shadow:0 6px 16px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.4)}
+  button.go:hover{filter:brightness(1.05)}
+  button.go:disabled{opacity:.6;cursor:not-allowed}
+
+  .chips{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+    padding:6px 11px;font-size:13px;cursor:pointer}
+  .chip:hover{color:var(--text);border-color:var(--seafoam)}
+
+  #status{text-align:center;color:var(--muted);margin:24px 0 6px;min-height:22px;font-style:italic}
+  .spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.18);
+    border-top-color:var(--rope);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-4px;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+  .err{background:rgba(255,122,107,.12);border:1px solid #7d3a33;color:#ffd2cb;border-radius:12px;
+    padding:14px 16px;margin:18px 0;font-size:14px;line-height:1.55}
+  .group-title{margin:26px 0 6px;font-size:21px;font-weight:800;font-family:"Georgia",serif}
+  .group-title .cnt{color:var(--muted);font-weight:600;font-size:14px;margin-left:8px;font-family:inherit}
+  .tip{background:rgba(43,179,176,.1);border:1px solid #1d6b69;color:#bdeee9;border-radius:12px;
+    padding:10px 14px;margin:8px 0 4px;font-size:13px}
+
+  .treasure{background:linear-gradient(180deg, rgba(16,71,109,.85), rgba(9,44,71,.85));
+    border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0;
+    display:flex;gap:14px;align-items:flex-start;transition:border-color .15s, transform .15s}
+  .treasure:hover{border-color:var(--rope);transform:translateY(-1px)}
+  .t-emoji{font-size:26px;margin-top:2px}
+  .t-body{flex:1;min-width:0}
+  .t-name{font-size:16px;font-weight:700;margin:0 0 4px}
+  .t-why{color:var(--muted);font-size:13px;margin:0 0 8px}
+  .t-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .price{background:linear-gradient(180deg,var(--seafoam),var(--teal));color:#04302d;font-weight:800;
+    border-radius:8px;padding:4px 10px;font-size:13px}
+  .price.unknown{background:var(--panel2);color:var(--muted)}
+  .src{color:var(--muted);font-size:13px}
+  .t-link{margin-left:auto;color:#3a2606;background:linear-gradient(180deg,var(--brass),var(--rope2));
+    text-decoration:none;font-weight:700;border-radius:8px;padding:7px 14px;font-size:14px;white-space:nowrap}
+  .t-link:hover{filter:brightness(1.05)}
+  .empty{color:var(--muted);padding:6px 2px;font-size:14px}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:36px}
+  #healthbar{text-align:center;font-size:12px;color:var(--muted);margin-top:12px;min-height:16px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">⚓️🧭</div>
+      <h1>Uncle <span class="g">G's</span> Treasure Finder</h1>
+      <p class="tag">Chart a course for free &amp; super-cheap booty in any port o' the world.</p>
+      <div class="rope"></div>
+    </header>
+
+    <div class="card">
+      <label>⚓ What treasure be ye huntin'? <span style="text-transform:none;color:var(--muted);font-weight:400;letter-spacing:0">(add as many as ye like)</span></label>
+      <div class="itembox" id="itembox">
+        <input id="itemInput" placeholder="Name yer bounty, press Enter to add…" autofocus />
+      </div>
+      <div class="hint">Press Enter or comma to add each item. Click ✕ to toss it overboard.</div>
+
+      <div class="row">
+        <div class="col-loc">
+          <label for="loc">🧭 Yer home port</label>
+          <div class="locwrap">
+            <input id="loc" placeholder="City, ZIP, or country" />
+            <button class="geo" id="geoBtn" title="Use my location">📍 Use my location</button>
+          </div>
+        </div>
+        <div class="col-rad">
+          <label for="rad">⚓ Search radius (mi)</label>
+          <input id="rad" type="number" min="1" max="500" value="25" />
+        </div>
+      </div>
+
+      <button class="go" id="go">🧭 Set Sail &amp; Find Treasure</button>
+      <div class="chips" id="chips"></div>
+      <div id="healthbar"></div>
+    </div>
+
+    <div id="status"></div>
+    <div id="results"></div>
+    <footer>⚓ Powered by Nebius · Tavily · Composio ⚓</footer>
+  </div>
+
+<script>
+const $ = s => document.querySelector(s);
+let items = [];
+
+/* ---------- item tags ---------- */
+function renderTags(){
+  document.querySelectorAll(".tagchip").forEach(n=>n.remove());
+  const box=$("#itembox"), input=$("#itemInput");
+  items.forEach((it,i)=>{
+    const c=document.createElement("span");c.className="tagchip";
+    c.innerHTML='<b></b><span class="x">✕</span>';
+    c.querySelector("b").textContent=it;
+    c.querySelector(".x").onclick=()=>{items.splice(i,1);renderTags();};
+    box.insertBefore(c,input);
+  });
+}
+function addItem(v){
+  v=(v||"").trim().replace(/,$/,"").trim();
+  if(v && !items.includes(v)){ items.push(v); renderTags(); }
+}
+$("#itemInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"||e.key===","){ e.preventDefault(); addItem(e.target.value); e.target.value=""; }
+  else if(e.key==="Backspace" && !e.target.value && items.length){ items.pop(); renderTags(); }
+});
+$("#itemInput").addEventListener("blur",e=>{ if(e.target.value.trim()){ addItem(e.target.value); e.target.value=""; }});
+
+/* ---------- example chips ---------- */
+["free dinghy","cheap kayak","free moving boxes","fishing gear","clearance camping gear"].forEach(x=>{
+  const c=document.createElement("span");c.className="chip";c.textContent="+ "+x;
+  c.onclick=()=>addItem(x); $("#chips").appendChild(c);
+});
+
+/* ---------- geolocation ---------- */
+$("#geoBtn").onclick=()=>{
+  if(!navigator.geolocation){ $("#loc").placeholder="Geolocation not supported"; return; }
+  $("#geoBtn").textContent="📍 Locating…";
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const {latitude,longitude}=pos.coords;
+    try{
+      const u=`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`;
+      const d=await (await fetch(u)).json();
+      const place=[d.city||d.locality, d.principalSubdivision, d.countryName].filter(Boolean).join(", ");
+      $("#loc").value=place || `${latitude.toFixed(3)}, ${longitude.toFixed(3)}`;
+    }catch(_){ $("#loc").value=`${latitude.toFixed(3)}, ${longitude.toFixed(3)}`; }
+    $("#geoBtn").textContent="📍 Use my location";
+  },err=>{
+    $("#geoBtn").textContent="📍 Use my location";
+    $("#loc").placeholder="Couldn't get location — type it in";
+  },{enableHighAccuracy:false,timeout:8000});
+};
+
+/* ---------- health check on load ---------- */
+(async()=>{
+  try{
+    const h=await (await fetch("/api/health")).json();
+    const miss=[]; if(!h.nebius)miss.push("Nebius"); if(!h.tavily)miss.push("Tavily");
+    $("#healthbar").textContent = miss.length ? "⚠️ Missing keys: "+miss.join(", ")+" (check .env)" : "⚓ All hands on deck — connected and ready";
+  }catch(_){
+    $("#healthbar").innerHTML='⚠️ Server not reachable. Run <b>Start Uncle G.command</b> and let it open your browser.';
+  }
+})();
+
+function esc(s){return (s||"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
+function isFree(p){return (p||"").toLowerCase().includes("free");}
+function priceClass(p){const v=(p||"").toLowerCase();return (v.includes("unknown")||v==="")?"price unknown":"price";}
+
+/* ---------- search ---------- */
+async function run(){
+  if($("#itemInput").value.trim()){ addItem($("#itemInput").value); $("#itemInput").value=""; }
+  if(!items.length){ $("#itemInput").focus(); $("#status").textContent="Add at least one item to yer manifest first."; return; }
+  const location=$("#loc").value.trim();
+  const radius=parseInt($("#rad").value)||0;
+
+  $("#go").disabled=true; $("#results").innerHTML="";
+  const msgs=["Hoisting the sails…","Scouting the seven seas of marketplaces…","Diving for sunken bargains…","Hauling the best booty aboard…"];
+  let i=0; $("#status").innerHTML='<span class="spinner"></span>'+msgs[0];
+  const timer=setInterval(()=>{i=(i+1)%msgs.length;$("#status").innerHTML='<span class="spinner"></span>'+msgs[i];},1700);
+
+  try{
+    const r=await fetch("/api/find",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({items,location,radius})});
+    const text=await r.text();
+    let data; try{ data=JSON.parse(text); }catch(_){ data=null; }
+    clearInterval(timer);
+    if(!r.ok || !data){
+      const m = (data&&data.error) ? data.error : ("Server returned "+r.status+". Check the terminal window running the app.");
+      $("#status").textContent=""; $("#results").innerHTML='<div class="err">⚠️ '+esc(m)+'</div>';
+      $("#go").disabled=false; return;
+    }
+    render(data);
+  }catch(e){
+    clearInterval(timer);
+    $("#status").textContent="";
+    $("#results").innerHTML='<div class="err">⚠️ Couldn\'t reach the ship\'s galley (“failed to fetch”).<br>'
+      +'Start the app with <b>Start Uncle G.command</b> and let it open your browser automatically '
+      +'— don\'t open the HTML file directly.<br><span style="color:#8fb4cc">('+esc(e.message)+')</span></div>';
+  }
+  $("#go").disabled=false;
+}
+
+function renderGroup(g){
+  const t=g.treasures||[];
+  let html='<div class="group-title">🗺️ '+esc(g.item||"")+'<span class="cnt">'+(t.length?(t.length+" hauled aboard"):"nothin\' in the net")+'</span></div>';
+  if(g.tip) html+='<div class="tip">🧭 '+esc(g.tip)+'</div>';
+  if(!t.length){ html+='<div class="empty">No treasure for this one — try a wider radius or different words, matey.</div>'; return html; }
+  t.forEach(x=>{
+    html+='<div class="treasure"><div class="t-emoji">'+(isFree(x.price)?"🎁":"🪙")+'</div>'
+      +'<div class="t-body"><p class="t-name">'+esc(x.name)+'</p>'
+      +(x.why?'<p class="t-why">'+esc(x.why)+'</p>':'')
+      +'<div class="t-meta"><span class="'+priceClass(x.price)+'">'+esc(x.price||"Unknown")+'</span>'
+      +(x.source?'<span class="src">'+esc(x.source)+'</span>':'')
+      +(x.url?'<a class="t-link" href="'+esc(x.url)+'" target="_blank" rel="noopener">View →</a>':'')
+      +'</div></div></div>';
+  });
+  return html;
+}
+
+function render(data){
+  const groups=data.results||[];
+  const total=groups.reduce((n,g)=>n+((g.treasures||[]).length),0);
+  const area=data.location?(" near "+esc(data.location)+(data.radius?(" ("+data.radius+" mi)"):"")):"";
+  $("#status").textContent=total?("🏴‍☠️ Hauled in "+total+" treasure"+(total>1?"s":"")+area+"!"):("No treasure surfaced"+area+".");
+  $("#results").innerHTML=groups.map(renderGroup).join("");
+}
+
+$("#go").onclick=run;
+</script>
+</body>
+</html>
